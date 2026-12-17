@@ -4,8 +4,9 @@
 
 import os
 
-# توکن ربات بله از متغیر محیطی خوانده می‌شود؛ توکن را داخل GitHub قرار ندهید.
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+# توکن ربات بله را فقط در نسخه گوشی خودت در این قسمت قرار بده.
+# توکن واقعی را در GitHub منتشر نکن.
+BOT_TOKEN = "PASTE_YOUR_BALE_BOT_TOKEN_HERE"
 
 # آیدی عددی ادمین‌ها
 ADMINS = [
