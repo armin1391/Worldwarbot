@@ -382,70 +382,24 @@ register_module(backup)
 def save_user_info(update):
 
     if "message" in update:
-
-        message = update["message"]
-
-        user = message.get(
-            "from",
-            {}
-        )
-
-        user_id = user.get("id")
-
-        if user_id is None:
-            return
-
-        username = user.get("username")
-
-        if username:
-            username = username.strip()
-
-        database.get_or_create_user(
-            user_id
-        )
-
-        database.update_username(
-            user_id,
-            username
-        )
-
-        database.update_last_active(
-            user_id
-        )
-
+        user = update["message"].get("from") or {}
+    elif "callback_query" in update:
+        user = update["callback_query"].get("from") or {}
+    else:
         return
 
-    if "callback_query" in update:
+    user_id = user.get("id")
+    if user_id is None:
+        return
 
-        callback = update["callback_query"]
+    username = user.get("username")
+    if username:
+        username = username.strip()
 
-        user = callback.get(
-            "from",
-            {}
-        )
-
-        user_id = user.get("id")
-
-        if user_id is None:
-            return
-
-        username = user.get("username")
-
-        if username:
-            username = username.strip()
-
-        database.get_or_create_user(
-            user_id
-        )
-
-        database.update_username(
-            user_id,
-            username
-        )
-
-        database.update_last_active(
-            user_id
-        )
+    database.touch_user(
+        user_id,
+        username
+    )
 
 
 # =========================================================
@@ -454,54 +408,52 @@ def save_user_info(update):
 
 def check_user_banned(update):
 
-    if "message" not in update:
+    if "message" in update:
+        message = update["message"]
+        chat = message.get("chat") or {}
+        user = message.get("from") or {}
+        chat_id = chat.get("id")
+        user_id = user.get("id")
+
+        if chat.get("type") != "private":
+            return True
+
+    elif "callback_query" in update:
+        callback = update["callback_query"]
+        user = callback.get("from") or {}
+        message = callback.get("message") or {}
+        chat = message.get("chat") or {}
+        chat_id = chat.get("id")
+        user_id = user.get("id")
+
+        if chat and chat.get("type") != "private":
+            return True
+
+    else:
         return True
 
-    message = update["message"]
-
-    chat = message.get(
-        "chat",
-        {}
-    )
-
-    user = message.get(
-        "from",
-        {}
-    )
-
-    chat_id = chat.get("id")
-    user_id = user.get("id")
-
-    text = message.get(
-        "text",
-        ""
-    ).strip()
-
-    chat_type = chat.get("type")
-
-    if chat_type != "private":
+    if user_id is None:
         return True
 
-    if text != "/start":
-        return True
-
-    ban_info = database.get_ban_info(
-        user_id
-    )
-
+    ban_info = database.get_ban_info(user_id)
     if ban_info is None:
         return True
 
-    reason = ban_info.get(
-        "reason"
-    ) or "دلیلی ثبت نشده است."
-
-    send_message(
-        chat_id,
+    reason = ban_info.get("reason") or "دلیلی ثبت نشده است."
+    notice = (
         "🚫 شما از بازی بن شده‌اید.\n\n"
         "❌ دسترسی شما به بازی مسدود شده است.\n\n"
         f"📄 دلیل بن:\n{reason}"
     )
+
+    if "callback_query" in update:
+        answer_callback(
+            update["callback_query"].get("id"),
+            "🚫 دسترسی شما به بازی مسدود است.",
+            True
+        )
+    elif chat_id is not None:
+        send_message(chat_id, notice)
 
     return False
 
@@ -664,6 +616,7 @@ def run_bot():
 
 
             if not result:
+                time.sleep(1)
                 continue
 
 
@@ -854,6 +807,19 @@ def run_bot():
                         ):
                             continue
 
+
+                # =================================================
+                # Main menu navigation is handled only by start.py.
+                # Avoid the duplicate handling in shop.py.
+                # =================================================
+
+                if "callback_query" in update:
+                    callback_data = (
+                        update["callback_query"].get("data") or ""
+                    )
+                    if callback_data == "back_main_menu":
+                        start.handle_update(update)
+                        continue
 
                 # =================================================
                 # Send update to modules
