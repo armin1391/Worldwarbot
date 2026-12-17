@@ -201,6 +201,38 @@ def update_last_active(user_id):
 
 
 # =========================
+# ثبت/بروزرسانی کاربر در یک اتصال
+# =========================
+
+def touch_user(user_id, username=None):
+    connection = get_connection()
+    cursor = connection.cursor()
+    now = int(time.time())
+
+    try:
+        cursor.execute("""
+            INSERT OR IGNORE INTO users
+            (user_id, country, budget, hp, created_at, last_active_at)
+            VALUES (?, NULL, 200000000, 100, ?, ?)
+        """, (user_id, now, now))
+
+        cursor.execute("""
+            UPDATE users
+            SET username = ?, last_active_at = ?
+            WHERE user_id = ?
+        """, (username, now, user_id))
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+# =========================
 # ذخیره Username
 # =========================
 
