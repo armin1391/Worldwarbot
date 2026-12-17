@@ -125,10 +125,7 @@ def check_payout():
     # فقط ساعت مشخص
     # ==============================
 
-    if (
-        now.hour != PAYOUT_HOUR
-        or now.minute != PAYOUT_MINUTE
-    ):
+    if (now.hour, now.minute) < (PAYOUT_HOUR, PAYOUT_MINUTE):
         return
 
 
@@ -293,7 +290,7 @@ def check_payout():
             "💳 بودجه جدید کشور شما:\n"
             f"{user['budget']:,} دلار\n\n"
 
-            "⏰ زمان واریز: 05:57\n\n"
+            f"⏰ زمان واریز: {PAYOUT_HOUR:02d}:{PAYOUT_MINUTE:02d}\n\n"
 
             "⚔️ فرمانده، کشور شما هر روز بر اساس "
             "منابع، معادن و شرکت‌های خود درآمد کسب می‌کند."
