@@ -4,8 +4,8 @@
 
 import os
 
-# توکن ربات بله
-BOT_TOKEN = "685363715:pYL2jAvDbj5SWa7wT1Mgbw5lXP6ZL_tTcPM"
+# توکن ربات بله از متغیر محیطی خوانده می‌شود؛ توکن را داخل GitHub قرار ندهید.
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 
 # آیدی عددی ادمین‌ها
 ADMINS = [
@@ -19,11 +19,17 @@ API_URL = f"https://tapi.bale.ai/bot{BOT_TOKEN}"
 BOT_NAME = "World War"
 
 # ==============================
-# تنظیمات دیتابیس (پایدار روی Railway)
+# تنظیمات دیتابیس
 # ==============================
-# اگر متغیر محیطی DATABASE_PATH وجود داشت از اون استفاده می‌کنه
-# در غیر این صورت از مسیر /data/world_war.db استفاده می‌کنه
-DATABASE_NAME = os.environ.get("DATABASE_PATH", "/data/world_war.db")
+# مسیر پیش‌فرض دیتابیس کنار فایل‌های پروژه است.
+# در صورت نیاز می‌توان با DATABASE_PATH مسیر دیگری تعیین کرد.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE_NAME = os.path.abspath(
+    os.environ.get(
+        "DATABASE_PATH",
+        os.path.join(BASE_DIR, "world_war.db")
+    )
+)
 
 # ==============================
 # تنظیمات صدور بیانیه
