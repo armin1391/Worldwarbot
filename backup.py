@@ -22,21 +22,11 @@ def send_database_backup(user_id: int) -> bool:
     if user_id not in ADMINS:
         return False
 
-    possible_paths = [
-        DATABASE_NAME,
-        f"/data/{DATABASE_NAME}",
-        "/data/world_war.db",
-    ]
+    # فقط از همان دیتابیسی بکاپ بگیر که برنامه واقعاً استفاده می‌کند.
+    db_path = DATABASE_NAME
 
-    db_path = None
-
-    for path in possible_paths:
-        if os.path.exists(path):
-            db_path = path
-            break
-
-    if not db_path:
-        print("Backup Error: Database file not found")
+    if not os.path.isfile(db_path):
+        print(f"Backup Error: Database file not found: {db_path}")
         return False
 
     try:
@@ -118,4 +108,4 @@ def handle_update(update):
             send_message(
                 user_id,
                 "❌ تهیه بکاپ انجام نشد."
-              )
+            )
