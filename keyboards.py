@@ -502,7 +502,8 @@ def country_keyboard(selected_countries=None, user_country=None, continent_index
 
     keyboard = [[{
         "text": f'{info["continent_emoji"]} {info["continent_name"]}',
-        "disabled": {}
+        "disabled": {},
+        "style": "primary"
     }]]
 
     row = []
