@@ -7,6 +7,7 @@ import database
 import keyboards
 import reports
 import time
+import country_equipment
 
 
 # ==============================
@@ -93,6 +94,14 @@ DEFENSE_WEIGHTS = {
     "phalanx": 35,
     "thaad": 60,
 }
+
+
+# وزن‌های انتزاعی تجهیزات اختصاصی کشورها
+for _item in country_equipment.get_all_items():
+    if _item["attack_power"] > 0:
+        ATTACK_WEIGHTS[_item["id"]] = _item["attack_power"]
+    if _item["defense_power"] > 0:
+        DEFENSE_WEIGHTS[_item["id"]] = _item["defense_power"]
 
 
 # ==============================
@@ -226,7 +235,11 @@ def consume_defense_equipment(user_id, attack_power):
     defense_items = [
         "patriot",
         "phalanx",
-        "thaad"
+        "thaad",
+    ] + [
+        item["id"]
+        for item in country_equipment.get_all_items()
+        if item["defense_power"] > 0
     ]
 
     for item_id in defense_items:
