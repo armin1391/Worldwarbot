@@ -537,7 +537,7 @@ def country_keyboard(selected_countries=None, user_country=None, continent_index
     else:
         next_button = {"text": "صفحه بعد ▶️", "disabled": {}}
 
-    page_button = {"text": f'{info["global_page"]} / {info["total_pages"]}', "disabled": {}}
+    page_button = {"text": f'{info["global_page"]} / {info["total_pages"]}', "disabled": {}, "style": "success"}
     keyboard.append([previous_button, page_button, next_button])
     return {"inline_keyboard": keyboard}
 
