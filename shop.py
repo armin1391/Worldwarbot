@@ -816,10 +816,7 @@ def handle_update(update):
         "shop_drones": "drones",
         "shop_helicopters": "helicopters",
         "shop_defense": "defense",
-        "shop_tanks": "tanks",
-        "shop_systems": "systems",
-        "shop_civilian": "civilian",
-        "shop_mines": "mines"
+        "shop_tanks": "tanks"
     }
 
     if data in category_map:
