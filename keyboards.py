@@ -721,15 +721,6 @@ def shop_keyboard():
                 {"text": "🚜 تانک", "callback_data": "shop_tanks"}
             ],
             [
-                {"text": "💻 سیستم", "callback_data": "shop_systems"}
-            ],
-            [
-                {"text": "🏙️ امکانات مردمی", "callback_data": "shop_civilian"}
-            ],
-            [
-                {"text": "⛏️ معادن", "callback_data": "shop_mines"}
-            ],
-            [
                 {"text": "🔙 بازگشت", "callback_data": "back_main_menu"}
             ]
         ]
