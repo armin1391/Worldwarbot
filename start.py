@@ -67,8 +67,8 @@ def render_country_selection(
 
     text = "🌍 فرمانده، ابتدا کشور خود را انتخاب کن:"
     if error_text:
-        text = f"{error_text}\\n\\n{text}"
-    text += f'\\n\\n📄 صفحه {info["global_page"]} از {info["total_pages"]}'
+        text = f"{error_text}\n\n{text}"
+    text += f'\n\n📄 صفحه {info["global_page"]} از {info["total_pages"]}'
 
     keyboard = keyboards.country_keyboard(
         selected_countries,
