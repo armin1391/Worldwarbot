@@ -7,79 +7,538 @@
 # دکمه‌های انتخاب کشور
 # =========================
 
-def country_keyboard(selected_countries=None, user_country=None):
+COUNTRY_GROUPS = [
+    {
+        "name": "آسیا",
+        "emoji": "🌏",
+        "countries": [
+            [
+                "🇮🇷",
+                "ایران",
+                "country_iran"
+            ],
+            [
+                "🇮🇱",
+                "اسرائیل",
+                "country_israel"
+            ],
+            [
+                "🇯🇵",
+                "ژاپن",
+                "country_japan"
+            ],
+            [
+                "🇨🇳",
+                "چین",
+                "country_china"
+            ],
+            [
+                "🇹🇷",
+                "ترکیه",
+                "country_turkey"
+            ],
+            [
+                "🇮🇳",
+                "هند",
+                "country_india"
+            ],
+            [
+                "🇰🇷",
+                "کره جنوبی",
+                "country_south_korea"
+            ],
+            [
+                "🇰🇵",
+                "کره شمالی",
+                "country_north_korea"
+            ],
+            [
+                "🇸🇦",
+                "عربستان",
+                "country_saudi_arabia"
+            ],
+            [
+                "🇦🇪",
+                "امارات",
+                "country_uae"
+            ],
+            [
+                "🇵🇰",
+                "پاکستان",
+                "country_pakistan"
+            ],
+            [
+                "🇮🇩",
+                "اندونزی",
+                "country_indonesia"
+            ],
+            [
+                "🇻🇳",
+                "ویتنام",
+                "country_vietnam"
+            ],
+            [
+                "🇮🇶",
+                "عراق",
+                "country_iraq"
+            ],
+            [
+                "🇶🇦",
+                "قطر",
+                "country_qatar"
+            ],
+            [
+                "🇦🇫",
+                "افغانستان",
+                "country_afghanistan"
+            ],
+            [
+                "🇧🇩",
+                "بنگلادش",
+                "country_bangladesh"
+            ],
+            [
+                "🇳🇵",
+                "نپال",
+                "country_nepal"
+            ],
+            [
+                "🇱🇰",
+                "سریلانکا",
+                "country_sri_lanka"
+            ],
+            [
+                "🇲🇾",
+                "مالزی",
+                "country_malaysia"
+            ],
+            [
+                "🇸🇬",
+                "سنگاپور",
+                "country_singapore"
+            ],
+            [
+                "🇹🇭",
+                "تایلند",
+                "country_thailand"
+            ],
+            [
+                "🇵🇭",
+                "فیلیپین",
+                "country_philippines"
+            ],
+            [
+                "🇲🇲",
+                "میانمار",
+                "country_myanmar"
+            ],
+            [
+                "🇲🇳",
+                "مغولستان",
+                "country_mongolia"
+            ],
+            [
+                "🇺🇿",
+                "ازبکستان",
+                "country_uzbekistan"
+            ],
+            [
+                "🇰🇿",
+                "قزاقستان",
+                "country_kazakhstan"
+            ],
+            [
+                "🇹🇲",
+                "ترکمنستان",
+                "country_turkmenistan"
+            ],
+            [
+                "🇹🇯",
+                "تاجیکستان",
+                "country_tajikistan"
+            ],
+            [
+                "🇦🇲",
+                "ارمنستان",
+                "country_armenia"
+            ],
+            [
+                "🇦🇿",
+                "آذربایجان",
+                "country_azerbaijan"
+            ],
+            [
+                "🇬🇪",
+                "گرجستان",
+                "country_georgia"
+            ],
+            [
+                "🇯🇴",
+                "اردن",
+                "country_jordan"
+            ],
+            [
+                "🇱🇧",
+                "لبنان",
+                "country_lebanon"
+            ],
+            [
+                "🇸🇾",
+                "سوریه",
+                "country_syria"
+            ],
+            [
+                "🇴🇲",
+                "عمان",
+                "country_oman"
+            ],
+            [
+                "🇰🇼",
+                "کویت",
+                "country_kuwait"
+            ]
+        ]
+    },
+    {
+        "name": "اروپا",
+        "emoji": "🌍",
+        "countries": [
+            [
+                "🇷🇺",
+                "روسیه",
+                "country_russia"
+            ],
+            [
+                "🇬🇧",
+                "انگلیس",
+                "country_uk"
+            ],
+            [
+                "🇫🇷",
+                "فرانسه",
+                "country_france"
+            ],
+            [
+                "🇩🇪",
+                "آلمان",
+                "country_germany"
+            ],
+            [
+                "🇺🇦",
+                "اوکراین",
+                "country_ukraine"
+            ],
+            [
+                "🇮🇹",
+                "ایتالیا",
+                "country_italy"
+            ],
+            [
+                "🇪🇸",
+                "اسپانیا",
+                "country_spain"
+            ],
+            [
+                "🇵🇱",
+                "لهستان",
+                "country_poland"
+            ],
+            [
+                "🇬🇷",
+                "یونان",
+                "country_greece"
+            ],
+            [
+                "🇵🇹",
+                "پرتغال",
+                "country_portugal"
+            ],
+            [
+                "🇳🇱",
+                "هلند",
+                "country_netherlands"
+            ],
+            [
+                "🇧🇪",
+                "بلژیک",
+                "country_belgium"
+            ],
+            [
+                "🇨🇭",
+                "سوئیس",
+                "country_switzerland"
+            ],
+            [
+                "🇦🇹",
+                "اتریش",
+                "country_austria"
+            ],
+            [
+                "🇸🇪",
+                "سوئد",
+                "country_sweden"
+            ],
+            [
+                "🇳🇴",
+                "نروژ",
+                "country_norway"
+            ],
+            [
+                "🇫🇮",
+                "فنلاند",
+                "country_finland"
+            ],
+            [
+                "🇩🇰",
+                "دانمارک",
+                "country_denmark"
+            ],
+            [
+                "🇮🇪",
+                "ایرلند",
+                "country_ireland"
+            ],
+            [
+                "🇧🇾",
+                "بلاروس",
+                "country_belarus"
+            ],
+            [
+                "🇷🇴",
+                "رومانی",
+                "country_romania"
+            ],
+            [
+                "🇧🇬",
+                "بلغارستان",
+                "country_bulgaria"
+            ],
+            [
+                "🇭🇺",
+                "مجارستان",
+                "country_hungary"
+            ],
+            [
+                "🇨🇿",
+                "جمهوری چک",
+                "country_czech_republic"
+            ]
+        ]
+    },
+    {
+        "name": "آفریقا",
+        "emoji": "🌍",
+        "countries": [
+            [
+                "🇪🇬",
+                "مصر",
+                "country_egypt"
+            ],
+            [
+                "🇿🇦",
+                "آفریقای جنوبی",
+                "country_south_africa"
+            ],
+            [
+                "🇳🇬",
+                "نیجریه",
+                "country_nigeria"
+            ],
+            [
+                "🇪🇹",
+                "اتیوپی",
+                "country_ethiopia"
+            ],
+            [
+                "🇰🇪",
+                "کنیا",
+                "country_kenya"
+            ],
+            [
+                "🇹🇿",
+                "تانزانیا",
+                "country_tanzania"
+            ],
+            [
+                "🇬🇭",
+                "غنا",
+                "country_ghana"
+            ],
+            [
+                "🇩🇿",
+                "الجزایر",
+                "country_algeria"
+            ],
+            [
+                "🇲🇦",
+                "مراکش",
+                "country_morocco"
+            ],
+            [
+                "🇹🇳",
+                "تونس",
+                "country_tunisia"
+            ],
+            [
+                "🇱🇾",
+                "لیبی",
+                "country_libya"
+            ],
+            [
+                "🇸🇩",
+                "سودان",
+                "country_sudan"
+            ],
+            [
+                "🇸🇳",
+                "سنگال",
+                "country_senegal"
+            ],
+            [
+                "🇺🇬",
+                "اوگاندا",
+                "country_uganda"
+            ]
+        ]
+    },
+    {
+        "name": "آمریکای شمالی",
+        "emoji": "🌎",
+        "countries": [
+            [
+                "🇺🇸",
+                "آمریکا",
+                "country_usa"
+            ],
+            [
+                "🇨🇦",
+                "کانادا",
+                "country_canada"
+            ],
+            [
+                "🇲🇽",
+                "مکزیک",
+                "country_mexico"
+            ]
+        ]
+    },
+    {
+        "name": "آمریکای جنوبی",
+        "emoji": "🌎",
+        "countries": [
+            [
+                "🇧🇷",
+                "برزیل",
+                "country_brazil"
+            ],
+            [
+                "🇦🇷",
+                "آرژانتین",
+                "country_argentina"
+            ],
+            [
+                "🇨🇱",
+                "شیلی",
+                "country_chile"
+            ],
+            [
+                "🇨🇴",
+                "کلمبیا",
+                "country_colombia"
+            ],
+            [
+                "🇵🇪",
+                "پرو",
+                "country_peru"
+            ]
+        ]
+    },
+    {
+        "name": "اقیانوسیه",
+        "emoji": "🌊",
+        "countries": [
+            [
+                "🇦🇺",
+                "استرالیا",
+                "country_australia"
+            ],
+            [
+                "🇳🇿",
+                "نیوزیلند",
+                "country_new_zealand"
+            ]
+        ]
+    }
+]
 
+
+def _country_group_pages(group):
+    countries = group["countries"]
+    return [countries[index:index + 18] for index in range(0, len(countries), 18)]
+
+
+def country_page_info(continent_index=0, page_index=0):
+    continent_index = max(0, min(int(continent_index), len(COUNTRY_GROUPS) - 1))
+    pages = _country_group_pages(COUNTRY_GROUPS[continent_index])
+    page_index = max(0, min(int(page_index), len(pages) - 1))
+    global_page = sum(len(_country_group_pages(group)) for group in COUNTRY_GROUPS[:continent_index]) + page_index + 1
+    return {
+        "continent_index": continent_index,
+        "page_index": page_index,
+        "continent_name": COUNTRY_GROUPS[continent_index]["name"],
+        "continent_emoji": COUNTRY_GROUPS[continent_index]["emoji"],
+        "total_pages": sum(len(_country_group_pages(group)) for group in COUNTRY_GROUPS),
+        "global_page": global_page,
+        "countries": pages[page_index]
+    }
+
+
+def country_keyboard(selected_countries=None, user_country=None, continent_index=0, page_index=0):
     selected_countries = selected_countries or set()
+    info = country_page_info(continent_index, page_index)
+    continent_index = info["continent_index"]
+    page_index = info["page_index"]
+    pages = _country_group_pages(COUNTRY_GROUPS[continent_index])
 
-    countries = [
-        ("🇮🇷", "ایران", "country_iran"),
-        ("🇺🇸", "آمریکا", "country_usa"),
-        ("🇮🇱", "اسرائیل", "country_israel"),
+    keyboard = [[{
+        "text": f'{info["continent_emoji"]} {info["continent_name"]}',
+        "disabled": {}
+    }]]
 
-        ("🇷🇺", "روسیه", "country_russia"),
-        ("🇯🇵", "ژاپن", "country_japan"),
-        ("🇨🇳", "چین", "country_china"),
-
-        ("🇬🇧", "انگلیس", "country_uk"),
-        ("🇫🇷", "فرانسه", "country_france"),
-        ("🇩🇪", "آلمان", "country_germany"),
-
-        ("🇹🇷", "ترکیه", "country_turkey"),
-        ("🇮🇳", "هند", "country_india"),
-        ("🇰🇷", "کره جنوبی", "country_south_korea"),
-
-        ("🇰🇵", "کره شمالی", "country_north_korea"),
-        ("🇸🇦", "عربستان", "country_saudi_arabia"),
-        ("🇦🇪", "امارات", "country_uae"),
-
-        ("🇪🇬", "مصر", "country_egypt"),
-        ("🇵🇰", "پاکستان", "country_pakistan"),
-        ("🇺🇦", "اوکراین", "country_ukraine"),
-
-        ("🇮🇹", "ایتالیا", "country_italy"),
-        ("🇪🇸", "اسپانیا", "country_spain"),
-        ("🇨🇦", "کانادا", "country_canada"),
-
-        ("🇦🇺", "استرالیا", "country_australia"),
-        ("🇧🇷", "برزیل", "country_brazil"),
-        ("🇲🇽", "مکزیک", "country_mexico"),
-
-        ("🇮🇩", "اندونزی", "country_indonesia"),
-        ("🇻🇳", "ویتنام", "country_vietnam"),
-        ("🇵🇱", "لهستان", "country_poland"),
-
-        ("🇬🇷", "یونان", "country_greece"),
-        ("🇮🇶", "عراق", "country_iraq"),
-        ("🇶🇦", "قطر", "country_qatar")
-    ]
-
-    keyboard = []
     row = []
-
-    for flag, name, callback in countries:
-
+    for flag, name, callback in info["countries"]:
         if name == user_country:
-            text = f"{flag} {name} ✅"
+            button_text = f"{flag} {name} ✅"
         elif name in selected_countries:
-            text = f"{flag} {name} 🔒"
+            button_text = f"{flag} {name} 🔒"
         else:
-            text = f"{flag} {name}"
-
-        row.append({
-            "text": text,
-            "callback_data": callback
-        })
-
+            button_text = f"{flag} {name}"
+        row.append({"text": button_text, "callback_data": callback})
         if len(row) == 3:
             keyboard.append(row)
             row = []
-
     if row:
         keyboard.append(row)
 
-    return {
-        "inline_keyboard": keyboard
-    }
+    if page_index > 0:
+        previous_button = {"text": "◀️ صفحه قبل", "callback_data": f"country_page_{continent_index}_{page_index - 1}"}
+    elif continent_index > 0:
+        previous_continent = continent_index - 1
+        previous_page = len(_country_group_pages(COUNTRY_GROUPS[previous_continent])) - 1
+        previous_button = {"text": "◀️ صفحه قبل", "callback_data": f"country_page_{previous_continent}_{previous_page}"}
+    else:
+        previous_button = {"text": "◀️ صفحه قبل", "disabled": {}}
+
+    if page_index < len(pages) - 1:
+        next_button = {"text": "صفحه بعد ▶️", "callback_data": f"country_page_{continent_index}_{page_index + 1}"}
+    elif continent_index < len(COUNTRY_GROUPS) - 1:
+        next_button = {"text": "صفحه بعد ▶️", "callback_data": f"country_page_{continent_index + 1}_0"}
+    else:
+        next_button = {"text": "صفحه بعد ▶️", "disabled": {}}
+
+    page_button = {"text": f'{info["global_page"]} / {info["total_pages"]}', "disabled": {}}
+    keyboard.append([previous_button, page_button, next_button])
+    return {"inline_keyboard": keyboard}
 
 
 # =========================
@@ -397,36 +856,9 @@ def attack_targets_keyboard(targets):
 
     # پرچم کشورهای بازی
     country_flags = {
-        "ایران": "🇮🇷",
-        "آمریکا": "🇺🇸",
-        "اسرائیل": "🇮🇱",
-        "روسیه": "🇷🇺",
-        "ژاپن": "🇯🇵",
-        "چین": "🇨🇳",
-        "انگلیس": "🇬🇧",
-        "فرانسه": "🇫🇷",
-        "آلمان": "🇩🇪",
-        "ترکیه": "🇹🇷",
-        "هند": "🇮🇳",
-        "کره جنوبی": "🇰🇷",
-        "کره شمالی": "🇰🇵",
-        "عربستان": "🇸🇦",
-        "امارات": "🇦🇪",
-        "مصر": "🇪🇬",
-        "پاکستان": "🇵🇰",
-        "اوکراین": "🇺🇦",
-        "ایتالیا": "🇮🇹",
-        "اسپانیا": "🇪🇸",
-        "کانادا": "🇨🇦",
-        "استرالیا": "🇦🇺",
-        "برزیل": "🇧🇷",
-        "مکزیک": "🇲🇽",
-        "اندونزی": "🇮🇩",
-        "ویتنام": "🇻🇳",
-        "لهستان": "🇵🇱",
-        "یونان": "🇬🇷",
-        "عراق": "🇮🇶",
-        "قطر": "🇶🇦"
+        name: flag
+        for group in COUNTRY_GROUPS
+        for flag, name, _ in group["countries"]
     }
 
     for target in targets:

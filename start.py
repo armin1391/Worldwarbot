@@ -31,67 +31,60 @@ def setup(
 # =========================
 
 COUNTRIES = {
-    "country_iran": "ایران",
-    "country_usa": "آمریکا",
-    "country_israel": "اسرائیل",
-    "country_russia": "روسیه",
-    "country_japan": "ژاپن",
-    "country_china": "چین",
-    "country_uk": "انگلیس",
-    "country_france": "فرانسه",
-    "country_germany": "آلمان",
-    "country_turkey": "ترکیه",
-    "country_india": "هند",
-    "country_south_korea": "کره جنوبی",
-    "country_north_korea": "کره شمالی",
-    "country_saudi_arabia": "عربستان",
-    "country_uae": "امارات",
-    "country_egypt": "مصر",
-    "country_pakistan": "پاکستان",
-    "country_ukraine": "اوکراین",
-    "country_italy": "ایتالیا",
-    "country_spain": "اسپانیا",
-    "country_canada": "کانادا",
-    "country_australia": "استرالیا",
-    "country_brazil": "برزیل",
-    "country_mexico": "مکزیک",
-    "country_indonesia": "اندونزی",
-    "country_vietnam": "ویتنام",
-    "country_poland": "لهستان",
-    "country_greece": "یونان",
-    "country_iraq": "عراق",
-    "country_qatar": "قطر"
+    callback: name
+    for group in keyboards.COUNTRY_GROUPS
+    for _, name, callback in group["countries"]
 }
+
+# آخرین صفحه انتخاب کشور هر کاربر
+country_selection_pages = {}
 
 
 # =========================
 # صفحه انتخاب کشور
 # =========================
 
-def show_country_selection(chat_id, user_id):
-
+def render_country_selection(
+    chat_id,
+    message_id,
+    user_id,
+    continent_index=0,
+    page_index=0,
+    error_text=None
+):
     if send_message is None:
         return
 
     user = database.get_or_create_user(user_id)
-
     selected = database.get_selected_countries()
-
-    selected_countries = {
-        item["country"]
-        for item in selected
-    }
-
+    selected_countries = {item["country"] for item in selected}
     user_country = user.get("country")
 
-    send_message(
-        chat_id,
-        "🌍 فرمانده، ابتدا کشور خود را انتخاب کن:",
-        keyboards.country_keyboard(
-            selected_countries,
-            user_country
-        )
+    info = keyboards.country_page_info(continent_index, page_index)
+    continent_index = info["continent_index"]
+    page_index = info["page_index"]
+    country_selection_pages[user_id] = (continent_index, page_index)
+
+    text = "🌍 فرمانده، ابتدا کشور خود را انتخاب کن:"
+    if error_text:
+        text = f"{error_text}\\n\\n{text}"
+    text += f'\\n\\n📄 صفحه {info["global_page"]} از {info["total_pages"]}'
+
+    keyboard = keyboards.country_keyboard(
+        selected_countries,
+        user_country,
+        continent_index,
+        page_index
     )
+
+    if message_id is None:
+        send_message(chat_id, text, keyboard)
+    else:
+        edit_message(chat_id, message_id, text, keyboard)
+
+
+def show_country_selection(chat_id, user_id):
+    render_country_selection(chat_id, None, user_id, 0, 0)
 
 
 # =========================
@@ -393,40 +386,11 @@ def show_country_dashboard(
 # نمایش دوباره انتخاب کشور
 # =========================
 
-def refresh_country_selection(
-    chat_id,
-    message_id,
-    user_id,
-    error_text=None
-):
-
-    user = database.get_or_create_user(user_id)
-
-    selected = database.get_selected_countries()
-
-    selected_countries = {
-        item["country"]
-        for item in selected
-    }
-
-    user_country = user.get("country")
-
-    if error_text:
-        text = (
-            f"{error_text}\n\n"
-            "🌍 کشور خود را انتخاب کن:"
-        )
-    else:
-        text = "🌍 فرمانده، ابتدا کشور خود را انتخاب کن:"
-
-    edit_message(
-        chat_id,
-        message_id,
-        text,
-        keyboards.country_keyboard(
-            selected_countries,
-            user_country
-        )
+def refresh_country_selection(chat_id, message_id, user_id, error_text=None):
+    continent_index, page_index = country_selection_pages.get(user_id, (0, 0))
+    render_country_selection(
+        chat_id, message_id, user_id,
+        continent_index, page_index, error_text
     )
 
 
@@ -515,6 +479,21 @@ def handle_update(update):
         )
 
         if not chat_id or not user_id:
+            return
+
+        # =========================
+        # صفحه‌بندی انتخاب کشور
+        # =========================
+
+        if isinstance(data, str) and data.startswith("country_page_"):
+            try:
+                _, _, continent_index, page_index = data.split("_")
+                render_country_selection(
+                    chat_id, message_id, user_id,
+                    int(continent_index), int(page_index)
+                )
+            except (TypeError, ValueError):
+                return
             return
 
         # =========================
