@@ -1,6 +1,7 @@
 import keyboards
 import database
 import reports
+import country_equipment
 
 send_message = None
 edit_message = None
@@ -21,151 +22,40 @@ carts = {}
 waiting_custom_quantity = {}
 
 
-# اطلاعات کالاها
-SHOP_ITEMS = {
-    "ground": [
-        {"id": "commander", "name": "🎖️ فرمانده", "price": 40000},
-        {"id": "soldier", "name": "🪖 سرباز", "price": 20000},
-        {"id": "police", "name": "👮‍♂️ پلیس", "price": 20000},
-        {"id": "border_guard", "name": "🛡️ مرزبان", "price": 30000},
-        {"id": "bomb_disarmer", "name": "🔧 خنثی‌کننده بمب", "price": 50000},
-        {"id": "bomber", "name": "💣 بمب‌گذار", "price": 40000},
-        {"id": "special_unit", "name": "🦅 یگان ویژه", "price": 30000},
-        {"id": "mine_layer", "name": "🌋 مین‌گذار", "price": 25000},
-        {"id": "mine_disarmer", "name": "🧹 خنثی‌کننده مین", "price": 30000},
-        {"id": "spy", "name": "🕵️‍♂️ جاسوس", "price": 50000},
-        {"id": "sniper", "name": "🎯 تک‌تیرانداز", "price": 20000},
-        {"id": "rpg", "name": "💥 آرپی‌جی‌زن", "price": 20000}
-    ],
-
-    "air": [
-        {"id": "f16", "name": "✈️ F-16", "price": 1000000},
-        {"id": "f18", "name": "✈️ F-18", "price": 1200000},
-        {"id": "f22", "name": "🛩️ F-22", "price": 1500000},
-        {"id": "f35", "name": "✈️ F-35", "price": 12000000},
-        {"id": "b1", "name": "💣 B-1", "price": 1000000},
-        {"id": "b2", "name": "💣 B-2", "price": 40000000},
-        {"id": "b52", "name": "💣 B-52", "price": 35000000}
-    ],
-
-    "navy": [
-        {"id": "tanker", "name": "🛢️ نفتکش", "price": 1000000},
-        {"id": "trade_ship", "name": "🚢 کشتی صادرات و واردات", "price": 1000000},
-        {"id": "aircraft_carrier", "name": "🛳️ ناو هواپیمابر", "price": 5000000},
-        {"id": "war_boat", "name": "🚤 قایق جنگی", "price": 200000},
-        {"id": "idaho_submarine", "name": "🤿 زیردریایی ایداهو", "price": 500000},
-        {"id": "gerald_ford", "name": "⚔️ ناو جرالد فورد", "price": 10000000}
-    ],
-
-    "missiles": [
-        {"id": "precision_missile", "name": "🎯 موشک نقطه‌زن", "price": 200000},
-        {"id": "cruise_missile", "name": "💨 موشک کروز", "price": 300000},
-        {"id": "kheybershekan", "name": "⚡ موشک خیبرشکن", "price": 500000},
-        {"id": "khorramshahr4", "name": "🔥 خرمشهر ۴", "price": 3000000},
-        {"id": "df26", "name": "DF-26", "price": 5000000},
-        {"id": "atomic_bomb", "name": "☢️ بمب اتم", "price": 1000000000}
-    ],
-
-    "drones": [
-        {"id": "suicide_drone", "name": "💥 پهپاد انتحاری", "price": 100000},
-        {"id": "precision_drone", "name": "🎯 پهپاد نقطه‌زن", "price": 200000},
-        {"id": "recon_drone", "name": "👁️ پهپاد شناسایی", "price": 300000}
-    ],
-
-    "helicopters": [
-        {"id": "crocodile_helicopter", "name": "🐊 بالگرد تمساح", "price": 50000},
-        {"id": "apache", "name": "🦅 آپاچی", "price": 100000},
-        {"id": "cobra", "name": "🐍 کبری", "price": 150000},
-        {"id": "bell12", "name": "🔔 بل ۱۲", "price": 200000}
-    ],
-
-    "defense": [
-        {"id": "patriot", "name": "🇺🇸 پاتریوت", "price": 100000},
-        {"id": "phalanx", "name": "🌀 فلانکس", "price": 100000},
-        {"id": "thaad", "name": "🔵 تاد", "price": 300000}
-    ],
-
-    "tanks": [
-        {"id": "zolfaghar", "name": "⚔️ ذوالفقار", "price": 30000},
-        {"id": "panther", "name": "🐆 پنتر", "price": 50000},
-        {"id": "karrar", "name": "🦁 کرار", "price": 150000}
-    ],
-
-    "systems": [
-        {"id": "asset_hack", "name": "🔓 هک دارایی", "price": 100000},
-        {"id": "asset_anti_hack", "name": "🔒 ضد هک دارایی", "price": 200000},
-        {"id": "military_hack", "name": "⚔️ هک نظامی", "price": 400000},
-        {"id": "military_anti_hack", "name": "🛡️ ضد هک نظامی", "price": 600000}
-    ],
-
-    "civilian": [
-        {"id": "supermarket", "name": "🛒 سوپرمارکت", "price": 30000},
-        {"id": "school", "name": "🏫 مدرسه", "price": 100000},
-        {"id": "kindergarten", "name": "🎒 مهدکودک", "price": 50000},
-        {"id": "mall", "name": "🏬 پاساژ", "price": 500000},
-        {"id": "shelter", "name": "⛺ پناهگاه", "price": 700000},
-        {"id": "pool", "name": "🏊‍♂️ استخر", "price": 50000},
-        {"id": "hotel", "name": "🏨 هتل", "price": 200000},
-        {"id": "metro", "name": "🚇 مترو", "price": 5000000},
-        {"id": "bus", "name": "🚌 اتوبوس", "price": 20000},
-        {"id": "airplane", "name": "✈️ هواپیما", "price": 1000000},
-        {"id": "amusement_park", "name": "🎡 شهربازی", "price": 300000}
-    ],
-
-    "mines": [
-        {
-            "id": "diamond_mine",
-            "name": "💎 معدن الماس",
-            "price": 30000000,
-            "income": 15000000
-        },
-        {
-            "id": "gold_mine",
-            "name": "🥇 معدن طلا",
-            "price": 20000000,
-            "income": 10000000
-        },
-        {
-            "id": "silver_mine",
-            "name": "🥈 معدن نقره",
-            "price": 10000000,
-            "income": 5000000
-        }
-    ]
-}
-
-
 # نام دسته‌ها
 CATEGORY_NAMES = {
     "ground": "⚔️ نیروی زمینی",
-    "air": "✈️ نیروی هوایی",
+    "air": "✈️ جنگنده‌ها",
     "navy": "⚓ نیروی دریایی",
-    "missiles": "🚀 موشک",
-    "drones": "🛬 پهپاد",
-    "helicopters": "🚁 بالگرد",
+    "missiles": "🚀 موشک‌ها",
+    "drones": "🛬 پهپادها",
+    "helicopters": "🚁 بالگردها",
     "defense": "🛡️ پدافند",
-    "tanks": "🚜 تانک",
-    "systems": "💻 سیستم",
-    "civilian": "🏙️ امکانات مردمی",
-    "mines": "⛏️ معادن"
+    "tanks": "🚜 تانک‌ها"
 }
 
 
-# پیدا کردن آیتم
-def find_item(item_id):
-    for category_items in SHOP_ITEMS.values():
-        for item in category_items:
-            if item["id"] == item_id:
-                return item
-
-    return None
+# پیدا کردن آیتم اختصاصی کشور
+def find_item(item_id, country=None):
+    return country_equipment.get_item(item_id, country)
 
 
 #نمایش بازار
 def show_shop(chat_id, message_id=None):
+    user = database.get_or_create_user(chat_id)
+    country = user.get("country")
+
+    if not country:
+        text = "❌ ابتدا باید کشور خود را انتخاب کنی."
+        if message_id is not None:
+            edit_message(chat_id, message_id, text)
+        else:
+            send_message(chat_id, text)
+        return
+
     text = (
-        "🔫 بازار تسلیحات\n\n"
-        "فرمانده، دسته مورد نظر را انتخاب کن:"
+        f"🔫 بازار تسلیحات {country}\n\n"
+        "فرمانده، تجهیزات اختصاصی کشور خودت را انتخاب کن:"
     )
 
     keyboard = keyboards.shop_keyboard()
@@ -196,39 +86,33 @@ def show_shop(chat_id, message_id=None):
 
 # نمایش دسته
 def show_category(chat_id, message_id, category):
-    items = SHOP_ITEMS.get(category)
-
-    if items is None:
+    user = database.get_user(chat_id)
+    if user is None or not user.get("country"):
         return
 
-    category_name = CATEGORY_NAMES.get(
-        category,
-        "🔫 بازار"
+    items = country_equipment.get_country_items(
+        user["country"]
+    ).get(category)
+
+    if not items:
+        edit_message(
+            chat_id,
+            message_id,
+            "❌ برای کشور شما در این دسته تجهیزاتی ثبت نشده است."
+        )
+        return
+
+    category_name = CATEGORY_NAMES.get(category, "🔫 بازار")
+    text = (
+        f"{category_name} | {user['country']}\n\n"
+        "تجهیز مورد نظر را انتخاب کن:"
     )
-
-    if category == "mines":
-        text = (
-            f"{category_name}\n\n"
-            "قیمت خرید و درآمد روزانه:"
-        )
-
-        keyboard = keyboards.mines_keyboard(items)
-
-    else:
-        text = (
-            f"{category_name}\n\n"
-            "آیتم مورد نظر را انتخاب کن:"
-        )
-
-        keyboard = keyboards.shop_items_keyboard(
-            items
-        )
 
     edit_message(
         chat_id,
         message_id,
         text,
-        keyboard
+        keyboards.shop_items_keyboard(items)
     )
 
 
@@ -245,6 +129,8 @@ def show_item(chat_id, message_id, item, quantity=1):
 
     text = (
         f"{item['name']}\n\n"
+        f"🎯 قدرت بازی: {item.get('attack_power', 0)}"
+        f" | 🛡️ دفاع بازی: {item.get('defense_power', 0)}\n"
         f"💰 بودجه شما: {user['budget']:,}\n"
         f"📦 تعداد: {quantity:,}\n"
         f"💵 قیمت واحد: {item['price']:,}\n"
@@ -262,9 +148,13 @@ def show_item(chat_id, message_id, item, quantity=1):
 
 # اضافه کردن به سبد
 def add_to_cart(user_id, item_id, quantity):
-    item = find_item(item_id)
+    user = database.get_user(user_id)
+    if user is None or not user.get("country"):
+        return
 
-    if item is None:
+    item = find_item(item_id, user["country"])
+
+    if item is None or quantity <= 0:
         return
 
     if user_id not in carts:
@@ -399,6 +289,18 @@ def checkout(chat_id, message_id):
             message_id
         )
 
+        return
+
+    if not user.get("country") or any(
+        find_item(item["id"], user["country"]) is None
+        for item in cart.values()
+    ):
+        cancel_cart(chat_id)
+        edit_message(
+            chat_id,
+            message_id,
+            "❌ سبد خرید نامعتبر بود و برای جلوگیری از خرید اشتباه پاک شد."
+        )
         return
 
     total_price = 0
@@ -536,6 +438,14 @@ def handle_message(message):
     if chat_id in waiting_custom_quantity:
 
         item_id = waiting_custom_quantity[chat_id]
+        user = database.get_user(chat_id)
+        country = user.get("country") if user else None
+        item = find_item(item_id, country)
+
+        if item is None:
+            waiting_custom_quantity.pop(chat_id, None)
+            send_message(chat_id, "❌ این تجهیز متعلق به کشور شما نیست.")
+            return
 
         try:
             quantity = int(text)
@@ -566,7 +476,10 @@ def handle_message(message):
 
         del waiting_custom_quantity[chat_id]
 
-        item = find_item(item_id)
+        item = find_item(item_id, country)
+
+        if item is None:
+            return
 
         # پیام جدید می‌فرستیم چون message_id نداریم
         send_message(
@@ -632,6 +545,9 @@ def handle_update(update):
 
     if not chat_id or not message_id:
         return
+
+    user = database.get_user(chat_id)
+    country = user.get("country") if user else None
 
     # ورود به بازار
     if data == "arms_market":
@@ -789,7 +705,7 @@ def handle_update(update):
             ""
         )
 
-        item = find_item(item_id)
+        item = find_item(item_id, country)
 
         if item is None:
             return
@@ -836,7 +752,7 @@ def handle_update(update):
         except ValueError:
             return
 
-        item = find_item(item_id)
+        item = find_item(item_id, country)
 
         if item is None:
             return
@@ -869,7 +785,7 @@ def handle_update(update):
             ""
         )
 
-        item = find_item(item_id)
+        item = find_item(item_id, country)
 
         if item is None:
             return
