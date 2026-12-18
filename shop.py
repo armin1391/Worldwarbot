@@ -53,6 +53,17 @@ def show_shop(chat_id, message_id=None):
             send_message(chat_id, text)
         return
 
+    if not country_equipment.get_country_items(country):
+        text = (
+            f"⏳ تجهیزات اختصاصی کشور «{country}» هنوز به بازار اضافه نشده است.\n\n"
+            "این کشور در مرحله بعدی تکمیل می‌شود."
+        )
+        if message_id is not None:
+            edit_message(chat_id, message_id, text)
+        else:
+            send_message(chat_id, text)
+        return
+
     text = (
         f"🔫 بازار تسلیحات {country}\n\n"
         "فرمانده، تجهیزات اختصاصی کشور خودت را انتخاب کن:"
