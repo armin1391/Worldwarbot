@@ -3,6 +3,7 @@
 # ==============================
 
 import config
+import country_equipment
 
 
 # =========================================================
@@ -134,10 +135,10 @@ def send_purchase_report(
         if quantity <= 0:
             continue
 
-        item_name = ITEM_NAMES.get(
-            item_id,
-            item_id
-        )
+        item_name = ITEM_NAMES.get(item_id)
+        if item_name is None:
+            equipment = country_equipment.get_item(item_id)
+            item_name = equipment["name"] if equipment else item_id
 
         lines.append(
             f"• {item_name} × {quantity:,}"
