@@ -1,14 +1,14 @@
 # تجهیزات اختصاصی کشورها در بازی World War
 # امتیازها صرفاً مقادیر انتزاعی و متعادل‌سازی بازی هستند.
 
-def _make_item(prefix, row):
+def _make_item(prefix, row, is_defense=False):
     item_id, name, price, attack, defense = row
     return {
         "id": f"{prefix}_{item_id}",
         "name": name,
         "price": price,
         "attack_power": attack,
-        "defense_power": defense,
+        "defense_power": defense if is_defense else 0,
     }
 
 
@@ -20,7 +20,7 @@ def _country(prefix, ground, air, navy, missiles, drones, helicopters, defense, 
         "missiles": [_make_item(prefix, row) for row in missiles],
         "drones": [_make_item(prefix, row) for row in drones],
         "helicopters": [_make_item(prefix, row) for row in helicopters],
-        "defense": [_make_item(prefix, row) for row in defense],
+        "defense": [_make_item(prefix, row, True) for row in defense],
         "tanks": [_make_item(prefix, row) for row in tanks],
     }
 
