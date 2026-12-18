@@ -470,7 +470,10 @@ def get_all_items():
 
 
 def get_item(item_id, country=None):
-    if country in COUNTRY_EQUIPMENT:
+    if country is not None:
+        if country not in COUNTRY_EQUIPMENT:
+            return None
+
         for items in COUNTRY_EQUIPMENT[country].values():
             for item in items:
                 if item["id"] == item_id:
