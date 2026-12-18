@@ -485,17 +485,33 @@ def get_item(item_id, country=None):
 
 def validate_catalog():
     ids = []
+    required_categories = {
+        "ground", "air", "navy", "missiles",
+        "drones", "helicopters", "defense", "tanks"
+    }
+
+    if len(COUNTRY_EQUIPMENT) != 10:
+        raise ValueError("تعداد کشورهای مرحله اول باید ۱۰ باشد")
+
     for country, categories in COUNTRY_EQUIPMENT.items():
-        if set(categories) != {
-            "ground", "air", "navy", "missiles",
-            "drones", "helicopters", "defense", "tanks"
-        }:
+        if set(categories) != required_categories:
             raise ValueError(f"دسته‌بندی ناقص برای {country}")
 
         for category, items in categories.items():
             if not 3 <= len(items) <= 8:
                 raise ValueError(f"تعداد تجهیزات نامعتبر: {country}/{category}")
-            ids.extend(item["id"] for item in items)
+
+            for item in items:
+                if not item["id"] or not item["name"] or item["price"] <= 0:
+                    raise ValueError(f"اطلاعات ناقص تجهیز: {country}/{category}")
+                if item["attack_power"] < 0 or item["defense_power"] < 0:
+                    raise ValueError(f"امتیاز منفی تجهیز: {item['id']}")
+                if category == "defense":
+                    if item["attack_power"] != 0 or item["defense_power"] <= 0:
+                        raise ValueError(f"امتیاز پدافندی نامعتبر: {item['id']}")
+                elif item["attack_power"] <= 0 or item["defense_power"] != 0:
+                    raise ValueError(f"امتیاز رزمی نامعتبر: {item['id']}")
+                ids.append(item["id"])
 
     if len(ids) != len(set(ids)):
         raise ValueError("شناسه تکراری در کاتالوگ تجهیزات")
