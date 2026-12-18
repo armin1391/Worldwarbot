@@ -3,6 +3,7 @@
 # ==============================
 
 import database
+import country_equipment
 
 
 # ==============================
@@ -14,6 +15,10 @@ DEFENSE_WEIGHTS = {
     "phalanx": 35,
     "thaad": 60,
 }
+
+for _item in country_equipment.get_all_items():
+    if _item["defense_power"] > 0:
+        DEFENSE_WEIGHTS[_item["id"]] = _item["defense_power"]
 
 
 # ==============================
